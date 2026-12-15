@@ -1,61 +1,63 @@
-# Robocon First Week Project
-Our Problem statement is a DraftBot
+# DraftBot
 
-## Drawing commands
+**A five-bar drawing robot by [Aman Kumar Chouhan](https://github.com/AmanKumarChouhan)**
 
-Connect to the board at 115200 baud and send newline-terminated serial commands:
+I built DraftBot to answer a question that sounds simple until you try it. How do you draw a straight line when both arms swing in arcs?
 
-The basic Tkinter laptop controller is `gui/main.py`. Install its serial
-dependency with `python -m pip install -r requirements.txt`, then start it with
-`python gui/main.py`. Select the Arduino serial port and connect before sending
-commands. Tkinter is included with many Python installations; on Linux it may
-need to be installed separately as the `python3-tk` system package.
+I pick a shape on my laptop. An Arduino Nano works out how to turn two aluminium arms to put the pen where it needs to go. A small servo lifts the pen between strokes.
 
-- `HOME` homes both stepper motors. Run this before issuing motion commands.
-  Each motor has 30 seconds to trigger its limit switch; otherwise the command
-  reports a timeout error. Both limit switches are currently configured
-  active-low and use `INPUT_PULLUP`; adjust `RIGHT_LIMIT_POLARITY` in
-  `DraftBot.ino` if the right switch wiring differs.
-- `SHAPE <name> <centerX> <centerY> <size>` draws a shape centered at the
-  supplied pen-tip coordinates, in millimetres. For example,
-  `SHAPE SQUARE 90 130 40`, `SHAPE TRIANGLE 90 130 40`,
-  `SHAPE CIRCLE 90 130 40`, or `SHAPE robo 90 130 20`.
-- `MOVE x y` moves the pen tip to an `(x, y)` coordinate in millimetres.
-- `STEP L +100` or `STEP R +100` moves the selected motor away from its home
-  switch; a negative step count moves it toward the switch. This direct motor
-  test does not require homing.
-- `PEN UP` and `PEN DOWN` move the pen servo when no motion is active.
+<p align="center">
+  <a href="docs/media/draftbot-demo.mp4"><img src="docs/media/square.gif" width="560" alt="DraftBot moving the pen around a square on ruled paper, followed by a close-up of the last corner"></a>
+</p>
+<p align="center">
+  <a href="docs/media/draftbot-demo.mp4">Watch the controller and drawing test (19 s, silent MP4)</a><br>
+  <sub>The preview above is sped up. The video plays at the original speed.</sub>
+</p>
 
-The shape `size` is the square side length, equilateral triangle height, circle
-diameter, or `robo` letter height, in millimetres. The `robo` shape draws
-`ROBOCON` in a single-line block font, with a pen lift between letters. Circles
-are approximated with 36 segments. A shape's outline is checked for IK
-reachability at intervals of at most 1 mm before the motors start.
-Successful motion reports a `DONE` line when complete.
-Moves and shape edges are interpolated as straight-line paths for the pen tip,
-with Cartesian waypoints spaced at most 1 mm apart.
+## What the pen showed me
 
-The firmware currently assumes 200 full steps per motor revolution, four
-microsteps, and pen-servo positions of 90 degrees up and 0 degrees down. Match
-the step and microstep settings to the drivers, and calibrate the servo angles
-in `DraftBot.ino` to the hardware before drawing. The current home-angle
-references are 180 degrees for the left link and 0 degrees for the right link,
-measured from +X. Update `LEFT_HOME_ANGLE_DEGREES` /
-`RIGHT_HOME_ANGLE_DEGREES` if the arm positions at the home switches differ.
-Inverse kinematics also limits the left link between
-`atan2(LINK_WIDTH, BASE_DISTANCE)` and `LEFT_HOME_ANGLE_DEGREES`; `LINK_WIDTH`
-is currently 20 mm. The right link is limited between
-`RIGHT_HOME_ANGLE_DEGREES` and `180 degrees - atan2(LINK_WIDTH,
-BASE_DISTANCE)`. These constraints are based on the current link-clearance
-geometry.
-The right motor direction is inverted in software so positive motion moves
-away from either home switch. The driver
-enable outputs are active-low: they
-are held LOW while moving and driven HIGH when disabled. Shape motion waits
-400 ms after servo commands for the pen to settle; adjust this delay if needed.
-Adjust `STEPPER_DELAY_PEN_UP_MICROSECONDS` and
-`STEPPER_DELAY_PEN_DOWN_MICROSECONDS` in `stepper.cpp` to change the HIGH and
-LOW pulse durations used while the pen is raised or lowered. The pen-up delay
-defaults to 2,000 microseconds for faster travel; the pen-down delay defaults
-to 8,000 microseconds for smoother drawing. Larger values move the motors more
-slowly.
+The scribbles above the circle and square are from my first calibration runs. I adjusted the home angles, link lengths and motor directions, then tried the two shapes again on the same sheet.
+
+![Overhead view of DraftBot with the aluminium arms, controller and test sheet showing a circle and square](docs/media/draftbot.jpg)
+
+Both shapes closed. The circle came out a little oval, and the pen went past one corner of the square. [Look closely at the drawing](docs/media/first-drawings.jpg) and you can see both errors. My next test would be to draw the same square several times without moving the paper. That would tell me whether the pen misses the corner by the same amount each time.
+
+## How I got a straight line
+
+If I just give the motors the angles for the next corner, the pen can take a curved path to get there. So I split each side into steps of **1 mm or less on the paper**. For each point, the firmware calculates a fresh pair of motor angles. A circle starts as 36 short chords, then goes through the same process.
+
+The other catch is where I mounted the pen. Its tip sits **68 mm beyond the joint** where the arms meet. That offset turns with the arm, so subtracting 68 mm from a fixed axis won't work.
+
+![Five-bar geometry at the first corner of a 40 mm square. The left coupler continues 68 mm past the shared joint to the pen at x 70, y 150.](docs/media/geometry.svg)
+
+For a 40 mm square centred at `(90, 130)`, the first corner is `(70, 150)`. Here's how [the solver](kinematics.cpp) finds it.
+
+1. Solve the left arm using the full **200 mm** from the left elbow to the pen.
+2. Follow that link back **68 mm** from the pen to find the shared joint, about `(14.36, 110.91)`.
+3. Solve the right arm for that joint. Both motors now have a target angle for the same pen position.
+
+## Try DraftBot
+
+Open [DraftBot.ino](DraftBot.ino) in the Arduino IDE. Check the [hardware, pin assignments and calibration](docs/setup.md) before uploading the sketch. The settings here match my build.
+
+For the desktop controller, use Python 3 with Tkinter. From the project folder, run
+
+```sh
+python -m pip install -r requirements.txt
+python gui/main.py
+```
+
+Select the Arduino's serial port, click **Connect**, then **HOME**. Wait for `OK HOME`. In **Draw Shape**, choose **SQUARE**, enter **90** for X, **130** for Y and **40** for size, then click **DRAW**.
+
+You can also use a serial monitor instead of the [Python controller](gui/main.py). Set it to **115200 baud** with a newline after each command. Send `HOME`, wait for `OK HOME`, then try one of these commands.
+
+| Command | What the pen draws |
+| --- | --- |
+| `SHAPE SQUARE 90 130 40` | A square with 40 mm sides |
+| `SHAPE CIRCLE 90 130 40` | A circle 40 mm across |
+| `SHAPE TRIANGLE 90 130 40` | An equilateral triangle 40 mm tall |
+| `SHAPE ROBO 90 130 20` | ROBOCON in 20 mm block letters, lifting between letters |
+
+All coordinates and sizes are in millimetres. The firmware checks the drawing path before starting. Wait for `DONE SHAPE` followed by the shape name before sending another drawing command.
+
+[Build photos, wiring and serial commands](docs/setup.md) · [Shape generation](shapes.cpp) · [Stepper control](stepper.cpp)

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 556" width="960" height="556" role="img" aria-labelledby="title desc">
+  <title id="title">DraftBot at the first corner of the square</title>
+  <desc id="desc">The left elbow, shared joint and pen are collinear. The left elbow is 132 millimetres from the shared joint and 200 from the pen. The right elbow connects to the shared joint.</desc>
+  <defs>
+    <pattern id="paper" width="25" height="25" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#ccdadf"/>
+    </pattern>
+    <g id="pivot">
+      <circle r="12" fill="white" stroke="#17334c" stroke-width="4"/>
+      <circle r="4" fill="#17334c"/>
+    </g>
+  </defs>
+  <rect width="960" height="556" rx="16" fill="#f4f8fa"/>
+  <rect width="960" height="556" rx="16" fill="url(#paper)"/>
+  <!-- Project millimetres to SVG pixels using (420 + 2.5x, 460 - 2.5y). -->
+  <path d="M595 85h100v100H595Z" fill="#fce6d2" fill-opacity=".62" stroke="#bd531b" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <path d="M420 460H526.25" stroke="#8da3b2" stroke-width="32" stroke-linecap="round"/>
+  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M420 460L185.85 372.4M526.25 460L745.775 340.4" stroke="#17334c"/>
+    <path d="M185.85 372.4L455.9 182.725 745.775 340.4" stroke="#087e81"/>
+    <path d="M455.9 182.725L595 85" stroke="#df621b"/>
+  </g>
+  <use href="#pivot" x="420" y="460"/>
+  <use href="#pivot" x="526.25" y="460"/>
+  <use href="#pivot" x="185.85" y="372.4"/>
+  <use href="#pivot" x="745.775" y="340.4"/>
+  <use href="#pivot" x="455.9" y="182.725"/>
+  <circle cx="595" cy="85" r="10" stroke="#a7410e" stroke-width="4" fill="#fff"/>
+  <g font-family="Arial, sans-serif" font-size="22" fill="#17334c">
+    <g font-size="18" letter-spacing="2" font-weight="bold">
+      <text x="36" y="48" fill="#42617b">TOP VIEW</text>
+      <text x="36" y="76" fill="#42617b">UNITS IN MM</text>
+    </g>
+    <g font-weight="bold">
+      <text x="595" y="56" fill="#a7410e">Pen (70, 150)</text>
+      <text x="420" y="173" text-anchor="end" fill="#086b6d">Shared joint</text>
+      <text x="154" y="379" text-anchor="end">Left elbow</text>
+      <text x="774" y="347">Right elbow</text>
+      <text x="388" y="500" text-anchor="end">Left motor</text>
+      <text x="553" y="500">Right motor</text>
+    </g>
+    <g text-anchor="middle" font-size="21" font-weight="bold">
+      <text transform="translate(510 111) rotate(-35.08)" fill="#a7410e">68</text>
+      <text transform="translate(305 254) rotate(-35.08)" fill="#086b6d">132</text>
+      <text transform="translate(616 240) rotate(28.54)" fill="#086b6d">132</text>
+      <text transform="translate(314 394) rotate(20.51)">100</text>
+      <text transform="translate(623 379) rotate(-28.58)">100</text>
+      <text x="473" y="508">42.5</text>
+    </g>
+    <path d="M420 485v30m106.25-30v30m-106.25-15h20m66.25 0h20" fill="none" stroke="#627e92" stroke-width="2"/>
+    <text x="716" y="140" fill="#9e471b" font-size="20">40 mm square</text>
+  </g>
+</svg>
