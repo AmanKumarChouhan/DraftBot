@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Arduino build files
+*.hex
+*.elf
+*.o
+build/
+
+# Editor settings
+.vscode/
+
+# Environment variables
+.env
+
+# Windows
+Thumbs.db
